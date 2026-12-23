@@ -1,0 +1,261 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Life of one market data feed",
+    "locale": "en",
+    "output": "lifecycle.html",
+    "quality_profile": "showcase",
+    "visual_preset": "signal-flow",
+    "repository": {
+      "url": "https://github.com/Bamaboy101/Parallax",
+      "revision": "7c264d55f96f0253b3c8c658c941fc9b82f7995c"
+    }
+  },
+  "mainPath": ["idle", "connecting", "live"],
+  "states": [
+    {
+      "id": "idle",
+      "type": "start",
+      "label": "Idle",
+      "sublabel": "no subscribers yet",
+      "sources": [
+        {
+          "path": "apps/web/src/feeds/protocol.ts",
+          "line": 27,
+          "end_line": 28
+        }
+      ]
+    },
+    {
+      "id": "connecting",
+      "type": "active",
+      "label": "Connecting",
+      "sublabel": "first attempt",
+      "sources": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 377,
+          "end_line": 389
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "type": "success",
+      "label": "Live",
+      "sublabel": "messages arriving",
+      "sources": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 615,
+          "end_line": 627
+        }
+      ]
+    },
+    {
+      "id": "reconnecting",
+      "type": "waiting",
+      "label": "Reconnecting",
+      "sublabel": "backoff 0.5 s to 30 s",
+      "sources": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 430,
+          "end_line": 437
+        }
+      ]
+    },
+    {
+      "id": "down",
+      "type": "failure",
+      "label": "Down",
+      "sublabel": "symbols move to backup",
+      "sources": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 351,
+          "end_line": 366
+        }
+      ]
+    },
+    {
+      "id": "nokey",
+      "type": "waiting",
+      "label": "No key",
+      "sublabel": "key needed",
+      "sources": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 381,
+          "end_line": 383
+        }
+      ]
+    },
+    {
+      "id": "authfailed",
+      "type": "failure",
+      "label": "Key rejected",
+      "sublabel": "retries stop",
+      "sources": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 411,
+          "end_line": 415
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "connecting",
+      "label": "first subscriber",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 377,
+          "end_line": 389
+        }
+      ]
+    },
+    {
+      "from": "connecting",
+      "to": "live",
+      "label": "first message",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 615,
+          "end_line": 627
+        }
+      ]
+    },
+    {
+      "from": "connecting",
+      "to": "reconnecting",
+      "label": "connect fails",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 430,
+          "end_line": 440
+        }
+      ]
+    },
+    {
+      "from": "live",
+      "to": "reconnecting",
+      "label": "connection ends",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 430,
+          "end_line": 440
+        }
+      ]
+    },
+    {
+      "from": "reconnecting",
+      "to": "live",
+      "label": "data resumes",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 615,
+          "end_line": 627
+        }
+      ]
+    },
+    {
+      "from": "reconnecting",
+      "to": "down",
+      "label": "3 fails and backup",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 441,
+          "end_line": 443
+        }
+      ]
+    },
+    {
+      "from": "down",
+      "to": "idle",
+      "label": "cooldown ends",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 359,
+          "end_line": 366
+        }
+      ]
+    },
+    {
+      "from": "idle",
+      "to": "nokey",
+      "label": "key missing",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 381,
+          "end_line": 383
+        }
+      ]
+    },
+    {
+      "from": "nokey",
+      "to": "idle",
+      "label": "key saved",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 472,
+          "end_line": 486
+        }
+      ]
+    },
+    {
+      "from": "connecting",
+      "to": "authfailed",
+      "label": "key refused",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 411,
+          "end_line": 415
+        }
+      ]
+    },
+    {
+      "from": "authfailed",
+      "to": "idle",
+      "label": "new key",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.ts",
+          "line": 472,
+          "end_line": 486
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Failover",
+      "items": [
+        "A source goes down only when every symbol on it has another feed",
+        "It rests 60 s, doubling on repeats up to 30 min"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Honest badges",
+      "items": [
+        "A quiet crypto feed turns stale after 5 s",
+        "An HTTP 429 waits as long as the provider asks"
+      ]
+    }
+  ]
+}

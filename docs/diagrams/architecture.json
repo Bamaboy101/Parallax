@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Parallax Terminal architecture",
+    "locale": "en",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "visual_preset": "signal-flow",
+    "repository": {
+      "url": "https://github.com/Bamaboy101/Parallax",
+      "revision": "7c264d55f96f0253b3c8c658c941fc9b82f7995c"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 120,
+    "gapY": 90
+  },
+  "components": [
+    {
+      "id": "feeds",
+      "type": "external",
+      "label": "Market feeds",
+      "sublabel": "Exchanges and brokers",
+      "sources": [
+        {
+          "path": "apps/web/src/feeds/adapters/index.ts",
+          "line": 24,
+          "end_line": 49
+        }
+      ],
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "hub",
+      "type": "backend",
+      "label": "Feed hub worker",
+      "sublabel": "Adapters and routing",
+      "sources": [
+        {
+          "path": "apps/web/src/feeds/hub.worker.ts",
+          "line": 27
+        },
+        {
+          "path": "apps/web/src/feeds/router.ts",
+          "line": 10,
+          "end_line": 25
+        }
+      ],
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "vault",
+      "type": "security",
+      "label": "Key vault",
+      "sublabel": "Browser local storage",
+      "sources": [
+        {
+          "path": "apps/web/src/store/keys.ts",
+          "line": 16
+        }
+      ],
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "public",
+      "type": "external",
+      "label": "Keyless public APIs",
+      "sublabel": "Odds, rates, chain data",
+      "sources": [
+        {
+          "path": "apps/web/src/store/predictions/store.ts",
+          "line": 10
+        },
+        {
+          "path": "apps/web/src/store/rates/store.ts",
+          "line": 19,
+          "end_line": 20
+        },
+        {
+          "path": "apps/web/src/store/onchain/store.ts",
+          "line": 20,
+          "end_line": 22
+        }
+      ],
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Browser store",
+      "sublabel": "Ticks and last hour",
+      "sources": [
+        {
+          "path": "apps/web/src/store/ticks.ts",
+          "line": 177
+        }
+      ],
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "widgets",
+      "type": "frontend",
+      "label": "Dock widgets",
+      "sublabel": "Read the store",
+      "sources": [
+        {
+          "path": "apps/web/src/store/hooks.ts",
+          "line": 56
+        }
+      ],
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "paper",
+      "type": "external",
+      "label": "Alpaca paper API",
+      "sublabel": "Fake money only",
+      "sources": [
+        {
+          "path": "apps/web/src/store/paper/client.ts",
+          "line": 10
+        }
+      ],
+      "row": 1,
+      "col": 3
+    },
+    {
+      "id": "sources",
+      "type": "external",
+      "label": "Slow public data",
+      "sublabel": "News, filings, macro",
+      "sources": [
+        {
+          "path": "apps/edge/src/routes.ts",
+          "line": 79
+        },
+        {
+          "path": "apps/edge/src/routes.ts",
+          "line": 148
+        }
+      ],
+      "row": 3,
+      "col": 0
+    },
+    {
+      "id": "edge",
+      "type": "cloud",
+      "label": "Edge Worker",
+      "sublabel": "Cloudflare cache",
+      "sources": [
+        {
+          "path": "apps/edge/src/index.ts",
+          "line": 71,
+          "end_line": 88
+        }
+      ],
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "copilot",
+      "type": "backend",
+      "label": "Copilot",
+      "sublabel": "Explains, never advises",
+      "sources": [
+        {
+          "path": "apps/web/src/store/copilot/store.ts",
+          "line": 202
+        },
+        {
+          "path": "apps/web/src/store/copilot/guard.ts",
+          "line": 21
+        }
+      ],
+      "row": 2,
+      "col": 2
+    },
+    {
+      "id": "ai",
+      "type": "external",
+      "label": "AI provider",
+      "sublabel": "Anthropic or OpenAI",
+      "sources": [
+        {
+          "path": "apps/web/src/store/copilot/providers.ts",
+          "line": 22,
+          "end_line": 29
+        }
+      ],
+      "row": 2,
+      "col": 3
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Your browser",
+      "wraps": ["hub", "vault", "store", "widgets", "copilot"]
+    }
+  ],
+  "connections": [
+    {
+      "from": "feeds",
+      "to": "hub",
+      "label": "ticks and trades",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/adapters/index.ts",
+          "line": 24,
+          "end_line": 49
+        }
+      ],
+      "variant": "emphasis"
+    },
+    {
+      "from": "hub",
+      "to": "store",
+      "label": "batched events",
+      "citations": [
+        {
+          "path": "apps/web/src/feeds/hub.worker.ts",
+          "line": 50
+        },
+        {
+          "path": "apps/web/src/store/feedClient.ts",
+          "line": 40
+        }
+      ],
+      "variant": "emphasis"
+    },
+    {
+      "from": "store",
+      "to": "widgets",
+      "label": "live values",
+      "citations": [
+        {
+          "path": "apps/web/src/store/hooks.ts",
+          "line": 56
+        }
+      ],
+      "variant": "emphasis"
+    },
+    {
+      "from": "vault",
+      "to": "hub",
+      "label": "your keys",
+      "citations": [
+        {
+          "path": "apps/web/src/store/feedClient.ts",
+          "line": 79
+        }
+      ],
+      "variant": "security"
+    },
+    {
+      "from": "public",
+      "to": "store",
+      "label": "direct fetch",
+      "citations": [
+        {
+          "path": "apps/web/src/store/predictions/store.ts",
+          "line": 45
+        },
+        {
+          "path": "apps/web/src/store/rates/store.ts",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "from": "widgets",
+      "to": "paper",
+      "label": "paper orders",
+      "citations": [
+        {
+          "path": "apps/web/src/store/paper/client.ts",
+          "line": 58
+        },
+        {
+          "path": "apps/web/src/store/paper/store.ts",
+          "line": 108
+        }
+      ],
+      "variant": "security"
+    },
+    {
+      "from": "sources",
+      "to": "edge",
+      "label": "fetched upstream",
+      "citations": [
+        {
+          "path": "apps/edge/src/routes.ts",
+          "line": 79
+        },
+        {
+          "path": "apps/edge/src/routes.ts",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "from": "edge",
+      "to": "store",
+      "label": "cached JSON",
+      "citations": [
+        {
+          "path": "apps/web/src/store/edge.ts",
+          "line": 15
+        },
+        {
+          "path": "apps/edge/src/index.ts",
+          "line": 90
+        }
+      ]
+    },
+    {
+      "from": "store",
+      "to": "copilot",
+      "label": "screen figures",
+      "citations": [
+        {
+          "path": "apps/web/src/store/copilot/store.ts",
+          "line": 202
+        },
+        {
+          "path": "apps/web/src/store/copilot/context.ts",
+          "line": 101
+        }
+      ],
+      "detail": "Finnhub and Alpaca market data are left out of what the AI provider receives."
+    },
+    {
+      "from": "copilot",
+      "to": "ai",
+      "label": "your AI key",
+      "citations": [
+        {
+          "path": "apps/web/src/store/copilot/providers.ts",
+          "line": 81
+        }
+      ],
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "No market data backend",
+      "items": [
+        "Live feeds connect straight from your browser",
+        "The edge Worker only caches slow public data"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Guard rails",
+      "items": [
+        "Trading reaches the Alpaca paper origin only",
+        "Finnhub and Alpaca market data never go to the AI provider"
+      ]
+    }
+  ]
+}

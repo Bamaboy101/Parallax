@@ -7,31 +7,41 @@
 
 # Parallax Terminal
 
-A free, open-source market terminal that runs entirely in your browser:
-live crypto, FX, US stocks on your own key, rates and macro, news and
-filings — in one dockable cockpit where every number shows its source and
-its age.
+A free market terminal that runs in your browser and shows live crypto, FX, US stocks on your own key, rates, macro, news and filings in one dockable cockpit where every number shows its source and its age.
 
-**Live:** <https://parallax-terminal.pages.dev> — no account, no install. Crypto,
+[![CI](https://github.com/Bamaboy101/Parallax/actions/workflows/ci.yml/badge.svg)](https://github.com/Bamaboy101/Parallax/actions/workflows/ci.yml)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg">
+  <img src="docs/diagrams/architecture-light.svg" alt="Architecture diagram: market feeds, public APIs and a cached edge Worker supply a feed hub and store inside your browser, which drive the widgets, a paper trading link and a co pilot that uses your own AI key">
+</picture>
+
+## Contents
+
+[What it does](#what-it-does) · [Screenshots](#screenshots) · [Data limits](#the-honest-part-what-free-and-no-delay-allow) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Project layout](#project-layout) · [Status](#status-and-next-steps) · [Licence](#licence-and-attributions)
+
+**Live:** <https://parallax-terminal.pages.dev>. No account and no install. Crypto,
 FX, perpetual futures, macro and news work the moment the page loads.
 
 > Parallax shows market data as delivered by its public sources. It is
 > not investment advice, and nothing here is guaranteed to be correct,
-> complete or timely.
+> complete or timely. Trading results are never guaranteed.
 
-## Screenshots
+## What it does
 
-![The Rundown, the first screen: what's happening in markets right now](docs/screenshots/rundown-desktop.png)
+| Area                | What you get                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Overview            | The Rundown: world markets, big moves, crypto, the dollar, oil, gold, events, calendar and headlines in plain words |
+| Live markets        | Crypto, FX and perpetual futures with no key; US stocks and ETFs on your own Alpaca or Finnhub key                  |
+| Charts and depth    | Candles, order book, tape, liquidity heatmap, options chain (your Alpaca key), whale radar                          |
+| Macro and filings   | Rates, energy, global macro, economic calendar, insider trades and large holders                                    |
+| Workspace           | Dockable panels, linked symbols, command bar, share links, separate windows, installable app                        |
+| Time                | Rewind over the last hour and a session recorder that saves market data to a file                                   |
+| Learning and alerts | Learn mode, price and move alerts while a tab is open, voice commands                                               |
+| Guarded extras      | Paper trading with fake money on Alpaca, and a co pilot that explains but does not advise                           |
 
-![Mission Control, dark mode](docs/screenshots/mission-control-dark.png)
-
-|                                                                            |                                                      |
-| -------------------------------------------------------------------------- | ---------------------------------------------------- |
-| ![Mission Control, light mode](docs/screenshots/mission-control-light.png) | ![Constellation](docs/screenshots/constellation.png) |
-| ![Command bar](docs/screenshots/command-bar.png)                           | ![On a phone](docs/screenshots/mobile.png)           |
-| ![The Rundown on a phone](docs/screenshots/rundown-phone.png)              |                                                      |
-
-## What makes it different
+<details>
+<summary>Every feature in detail</summary>
 
 - **Rundown.** The first screen answers "what's happening in markets right
   now?" in plain words and big numbers: world markets by region, the biggest
@@ -44,8 +54,7 @@ FX, perpetual futures, macro and news work the moment the page loads.
   the full terminal. Each keeps its own layout.
 - **Truth badges.** Every panel header carries a pill — `LIVE 140ms`,
   `POLLED 15s`, `EOD`, `NO KEY`, `RATE LIMITED`, `OFFLINE` — plus the source
-  name. A panel fed by several feeds shows its worst one. No other free
-  terminal is this honest about what it is showing you.
+  name. A panel fed by several feeds shows its worst one.
 - **Constellation.** A living map instead of a tile grid: each instrument is
   a body sized by traded value and coloured by its move, and bodies drift
   together when their prices move together, from correlation computed live
@@ -129,6 +138,20 @@ FX, perpetual futures, macro and news work the moment the page loads.
   browser's menu) and opens without a connection; market data and keys never
   go through its offline copy.
 
+</details>
+
+## Screenshots
+
+![The Rundown, the first screen: what's happening in markets right now](docs/screenshots/rundown-desktop.png)
+
+![Mission Control, dark mode](docs/screenshots/mission-control-dark.png)
+
+|                                                                            |                                                      |
+| -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| ![Mission Control, light mode](docs/screenshots/mission-control-light.png) | ![Constellation](docs/screenshots/constellation.png) |
+| ![Command bar](docs/screenshots/command-bar.png)                           | ![On a phone](docs/screenshots/mobile.png)           |
+| ![The Rundown on a phone](docs/screenshots/rundown-phone.png)              |                                                      |
+
 ## The honest part: what "free" and "no delay" allow
 
 Free, tick-level data exists for crypto and for a slice of US stocks;
@@ -158,9 +181,11 @@ Two limits, stated plainly:
 
 > We never re-broadcast one account's data to all visitors. Your key serves
 > you only; it stays in your browser's local storage and goes only to its
-> own provider. That is also why the terminal scales at zero cost.
+> own provider.
 
-## Using it
+## Quick start
+
+Just want to use it? Nothing to install.
 
 1. Open <https://parallax-terminal.pages.dev>. The Rundown opens first; **Open
    the full cockpit** shows the panels (Simple or Pro, switched in the top bar).
@@ -172,44 +197,124 @@ Two limits, stated plainly:
 4. Drag the Rewind scrubber to replay the last hour; **Back to live**
    returns.
 
-## Running it yourself
+### Run it yourself
+
+You need Node 22 or newer and pnpm (`package.json` pins `pnpm@9.15.0`). These commands were run on 23 December 2026 in a fresh clone with an empty home folder, on macOS with Node 24.21.0, and each one succeeded.
 
 ```sh
+git clone https://github.com/Bamaboy101/Parallax.git
+cd Parallax
 pnpm install
-pnpm dev            # web app on http://127.0.0.1:5173
-pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm dev            # web app on http://localhost:5173
 ```
 
-The edge Worker (`apps/edge`) caches the slow keyless sources (news RSS,
-FRED, SEC, the release calendar). It needs two secrets to serve FRED and
-SEC; without them those routes answer 503 and say so:
+The app calls the project's deployed edge Worker for news and other slow data unless you set `VITE_EDGE_URL` to your own at build time.
+
+### Run your own edge Worker (not verified)
+
+The edge Worker (`apps/edge`) caches slow sources: publisher news, FRED, SEC, the release calendar, EIA, IMF and World Bank. FRED, SEC and EIA routes need secrets; without them those routes answer 503 and say so.
+
+These steps were not verified for this page. A local `wrangler dev` did not start on the test machine because the Cloudflare runtime needs a newer macOS, and the other commands change a Cloudflare account.
 
 ```sh
 cd apps/edge
 wrangler secret put FRED_API_KEY      # a free FRED key
 wrangler secret put SEC_USER_AGENT    # your name and contact email
+wrangler secret put EIA_API_KEY       # a free EIA key
 wrangler dev                          # or: wrangler deploy
 ```
 
-Point the app at your Worker with `VITE_EDGE_URL=https://…` at build time.
-Hosting is a static site (Cloudflare Pages here) plus one small Worker; both
-have free tiers, which is how the running cost stays $0.
+Point the app at your Worker with `VITE_EDGE_URL=https://…` at build time. Hosting is a static site (Cloudflare Pages here) plus one small Worker, and both have free tiers.
 
-## How it is built
+## How it works
 
-Vite + React + TypeScript strict, dockview for the dock, Lightweight Charts
-for candles, Zustand for ticks and layout, one Web Worker owning every
-WebSocket, Tailwind over design tokens, Vitest. Two deployables: the web app
-and the edge Worker.
+One Web Worker owns every market socket. Each feed it manages moves through the states below. A failing feed backs off and, after three failed attempts, moves its symbols elsewhere, provided every one of them has another usable feed. A refused key stops the retries.
 
-- `docs/architecture.md` — data flow, the adapter contract, the hub
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/lifecycle-dark.svg">
+  <img src="docs/diagrams/lifecycle-light.svg" alt="Lifecycle diagram of one market data feed: idle, connecting and live, with reconnecting, down after repeated failures, no key and key rejected paths">
+</picture>
+
+<details>
+<summary>Feed hub and adapters</summary>
+
+`apps/web/src/feeds/` has one adapter file per provider and a router that lists the preferred feeds for each symbol. The hub in `hub.ts` handles reconnects with exponential backoff, failover, rate limit waits, staleness and batching one set of events per frame. USD crypto never routes to Binance, because Binance quotes USDT.
+
+</details>
+
+<details>
+<summary>Browser store and widgets</summary>
+
+`apps/web/src/store/` holds ticks, up to an hour of history and the Rewind cursor. Widgets in `apps/web/src/widgets/` read from the store and never open a socket or call a provider. Each widget is one folder with a `meta.ts` and an `index.tsx`.
+
+</details>
+
+<details>
+<summary>Keys</summary>
+
+`store/keys.ts` keeps your keys in this browser's local storage. The hub receives them and each adapter sends a key only to its own provider. Keys are never sent to the edge Worker.
+
+</details>
+
+<details>
+<summary>Edge Worker and public sources</summary>
+
+`apps/edge` answers only allowed origins, caches each route and passes upstream rate limits through. Other keyless data, such as Polymarket, US Treasury, New York Fed, Frankfurter, TWSE and on chain sources, is read directly by your browser.
+
+</details>
+
+<details>
+<summary>Co-pilot</summary>
+
+Common ways of asking for buy or sell advice are caught by a check in code and refused without calling the AI, and an answer that matches the recommendation patterns is withheld. Finnhub and Alpaca market data are left out of what is sent to your AI provider, because their terms bar sharing it. You bring your own Anthropic or OpenAI key.
+
+</details>
+
+<details>
+<summary>Paper trading</summary>
+
+`store/paper/client.ts` is the only trading client. It builds requests for Alpaca's paper origin only, refuses a key that looks like a live trading key, and lint rejects the live trading host anywhere in the source.
+
+</details>
+
+<details>
+<summary>Stack and deployment</summary>
+
+Vite, React and TypeScript strict, dockview for the dock, Lightweight Charts for candles, Zustand for ticks and layout, Tailwind over design tokens and Vitest. Two deployables: the web app and the edge Worker. CI runs lint, typecheck, test and build, and a deploy workflow publishes to Cloudflare after CI passes on `main`.
+
+</details>
+
+Deeper reading:
+
+- [`docs/architecture.md`](docs/architecture.md): data flow, the adapter contract, the hub
   protocol, workspaces, sharing.
-- `docs/design.md` — the chrome-and-mint palette, type, density, motion and
-  the rules every panel follows.
-- `docs/data-sources.md` — every source, its limits and what was confirmed
+- [`docs/design.md`](docs/design.md): palette, type, density, motion and panel rules.
+- [`docs/data-sources.md`](docs/data-sources.md): every source, its terms, limits and what was confirmed
   where.
-- `CONTRIBUTING.md` — setup, the rules, and how to add a widget or a feed
-  adapter (each is one folder or one file).
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): setup, the rules, and how to add a widget or a feed adapter.
+
+## Project layout
+
+```text
+apps/web/            Vite + React terminal
+  src/feeds/         hub worker, router, one adapter per provider
+  src/store/         ticks, history, data stores, co-pilot, paper trading
+  src/widgets/       one folder per panel
+  src/workspaces/    preset layouts
+apps/edge/           Cloudflare Worker that caches slow public data
+docs/                architecture, design, data sources, roadmap, diagrams, screenshots
+.github/workflows/   CI and deploy
+```
+
+## Status and next steps
+
+The [roadmap](docs/roadmap.md) marks v0.2 complete and it was released as v0.2.0. It is live at <https://parallax-terminal.pages.dev>.
+
+Still waiting for written permission from the providers, and therefore not included: Kalshi odds, DefiLlama DeFi totals, GeckoTerminal or CoinGecko trending DEX pools and DEX Screener pair lookups. Official levels for most world indices need licences, so the boards show labelled ETF proxies.
 
 ## Licence and attributions
 
@@ -218,6 +323,6 @@ their licences (TradingView's chart library, the Inter and JetBrains Mono
 fonts, React, dockview, zustand) are listed in [NOTICE](NOTICE); the chart
 panel carries the required "Charting by TradingView" attribution.
 
-Parallax Terminal was called Open Terminal until 18 November 2026; the earlier addresses,
-open-terminal.pages.dev and parallax-markets.pages.dev, point here until 18 December 2026.
+Parallax Terminal was called Open Terminal until 18 November 2026. The earlier addresses,
+open-terminal.pages.dev and parallax-markets.pages.dev, were set to point here until 18 December 2026.
 This project is not affiliated with Bloomberg LP or any data provider it displays.
